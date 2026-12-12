@@ -1,0 +1,54 @@
+# Blockparty (web)
+
+Clementine's **block analyzer** (the blue spectrum display from Amarok 1.4 /
+Clementine) in a browser, driven by a live microphone, a browser tab or system
+audio. This is the prototype of [Blockparty](https://github.com/jay-to-the-dee/blockparty),
+the native Mac and Linux app, which has many more analyzers (all of
+Clementine's, Amarok 1.4's three OpenGL ones and Strawberry's WaveRubber),
+colour themes and Touch Bar support.
+
+## The page: `index.html`
+
+![Web prototype reacting to a test sine sweep](docs/web-prototype.png)
+
+A single self-contained file, no dependencies. It is a line-for-line
+JavaScript translation of Clementine's `fht.cpp`, `analyzerbase.cpp` and
+`blockanalyzer.cpp`. It does not use the browser's own FFT, which smooths and
+scales differently, so the motion matches the original. (Checked: the JS
+Hartley transform matches the C++ to within float rounding on the same input.)
+
+Open it in **Chrome** (on the Mac: drag the file onto Chrome, or *File → Open
+File*). Chrome allows microphone access from a local file; Safari does not.
+Click **Start microphone** and allow access.
+
+| Control | |
+|---|---|
+| Input | any audio input; the choice is remembered |
+| Tab / system audio… | capture a browser tab's audio (tick *Share tab audio* in the picker) |
+| Gain | −12 to +36 dB before the analyzer (default 0 dB, as in Clementine) |
+| Framerate | Clementine's 20 / 25 / 30 / 60 fps |
+| Block size | 1× is Clementine's 4×2 px blocks; 2× and 3× for big screens |
+| Colours | Classic = Qt Fusion palette (`#efefef` / `#308cc6`), as in Clementine; or Dark |
+| Psychedelic | Clementine's frequency-driven colours |
+| Keys | Space pause · F fullscreen · H hide the control bar |
+
+## System audio as the source
+
+- **Linux (PipeWire):** run `tools/linux-system-audio.sh` and pick **System
+  audio** in the Input list. (Chrome hides PipeWire's "Monitor of …" inputs;
+  the script turns the output monitor into an ordinary input.)
+- **Mac:** *Tab / system audio…* captures a Chrome tab reliably; whole-system
+  audio depends on the Chrome and macOS versions. For everything, install the
+  free [BlackHole](https://existential.audio/blackhole/) driver, make a
+  Multi-Output Device (speakers + BlackHole) in Audio MIDI Setup, and pick
+  BlackHole as the input.
+
+## Credits and licence
+
+The analyzers began in **Amarok 1.4**, the KDE music player, by Max Howell,
+Mark Kretschmann and Stanislav Karchebny, with Melchior Franz's fast Hartley
+transform. **Clementine** grew out of Amarok 1.4 and carried them forward;
+its analyzer code is by David Sansome, John Maguire, Mark Furneaux, Krzysztof
+Sobiecki, Andrew Reading and other Clementine contributors.
+
+GPL-3.0-or-later, inherited from Clementine.
