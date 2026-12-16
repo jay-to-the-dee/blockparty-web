@@ -7,6 +7,9 @@ the native Mac and Linux app, which has many more analyzers (all of
 Clementine's, Amarok 1.4's three OpenGL ones and Strawberry's WaveRubber),
 colour themes and Touch Bar support.
 
+**Try it: https://jay-to-the-dee.github.io/blockparty-web/** (Chrome or
+Edge; click *Start microphone*).
+
 ## The page: `index.html`
 
 ![Web prototype reacting to a test sine sweep](docs/web-prototype.png)
@@ -17,8 +20,9 @@ JavaScript translation of Clementine's `fht.cpp`, `analyzerbase.cpp` and
 scales differently, so the motion matches the original. (Checked: the JS
 Hartley transform matches the C++ to within float rounding on the same input.)
 
-Open it in **Chrome** (on the Mac: drag the file onto Chrome, or *File → Open
-File*). Chrome allows microphone access from a local file; Safari does not.
+Use it online at the link above, or open the file in **Chrome** (on the Mac:
+drag it onto Chrome, or *File → Open File*); Chrome allows microphone access
+from a local file, Safari does not.
 Click **Start microphone** and allow access.
 
 | Control | |
