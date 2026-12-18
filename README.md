@@ -1,11 +1,14 @@
-# Blockparty (web)
+# Blockparty Lite (web)
 
-Clementine's **block analyzer** (the blue spectrum display from Amarok 1.4 /
-Clementine) in a browser, driven by a live microphone, a browser tab or system
-audio. This is the prototype of [Blockparty](https://github.com/jay-to-the-dee/blockparty),
-the native Mac and Linux app, which has many more analyzers (all of
-Clementine's, Amarok 1.4's three OpenGL ones and Strawberry's WaveRubber),
-colour themes and Touch Bar support.
+**The lite, in-browser version of [Blockparty](https://github.com/jay-to-the-dee/blockparty):**
+just Clementine's **block analyzer** (the blue spectrum display from Amarok
+1.4 / Clementine), driven by a live microphone, a browser tab or system audio.
+Nothing to install, so it's the quickest way to try it.
+
+**The full app** ([download](https://github.com/jay-to-the-dee/blockparty/releases/latest),
+macOS, Windows and Linux) has much more: all of Clementine's analyzers, Amarok
+1.4's three OpenGL ones (3D Bars, Swirls, Bouncing Balls), Strawberry's
+WaveRubber, system audio capture on every platform, and Touch Bar support.
 
 **Try it: https://jay-to-the-dee.github.io/blockparty-web/** (Chrome or
 Edge; click *Start microphone*).
