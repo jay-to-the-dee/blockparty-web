@@ -67,6 +67,7 @@
       <option value="20">Low (20 fps)</option>
       <option value="25">Medium (25 fps)</option>
       <option value="30">High (30 fps)</option>
+      <option value="50">Amarok (50 fps)</option>
       <option value="60">Super high (60 fps)</option>
     </select>
   </label>
@@ -81,9 +82,20 @@
     <select id="theme">
       <option value="classic">Classic</option>
       <option value="dark">Dark</option>
+      <option value="psychedelic">Psychedelic</option>
+      <option value="vfd">Hi-Fi Display</option>
+      <option value="amber">Amber Terminal</option>
+      <option value="phosphor">Green Phosphor</option>
+      <option value="synthwave">Synthwave</option>
+      <option value="ultraviolet">Ultraviolet</option>
+      <option value="deepsea">Deep Sea</option>
+      <option value="sunset">Sunset</option>
+      <option value="forest">Forest</option>
+      <option value="mono">Monochrome</option>
+      <option value="paper">Paper &amp; Ink</option>
+      <option value="rose">Rose</option>
     </select>
   </label>
-  <label><input id="psy" type="checkbox"> Psychedelic</label>
   <span class="keys">Space pause · F fullscreen · H hide bar</span>
   <span id="status">Demo</span>
 </div>
@@ -310,11 +322,40 @@ const kMinRows = 3, kMaxRows = 256;
 const kMinColumns = 32, kMaxColumns = 256;
 const kFadeSize = 90, kFadeInitial = 32;
 
-const THEMES = {
-  // Qt Fusion's default palette: exactly what the Clementine screenshot uses.
-  classic: { window: "#efefef", highlight: "#308cc6", text: "#1e1e1e", border: "#c5c5c5" },
-  dark: { window: "#353535", highlight: "#2a82da", text: "#e6e6e6", border: "#232323" },
-};
+// The desktop app's colour themes (src/themes.cpp in the Blockparty repo):
+// a window colour and a highlight; text and border are derived from them as
+// the app derives its palette. Classic and Dark are exactly Clementine's.
+const THEMES = (() => {
+  const hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const isDark = c => (Math.max(...c) + Math.min(...c)) / 2 / 255 < 0.5;
+  const make = (window, highlight, psychedelic = false) => {
+    const w = rgb(window), h = rgb(highlight), dark = isDark(w);
+    return {
+      window, highlight, psychedelic, dark,
+      text: hex(mix(dark ? [0xe6, 0xe6, 0xe6] : [0x20, 0x20, 0x20], h, 0.15)),
+      border: hex(mix(w, [0, 0, 0], 0.45)),
+    };
+  };
+  return {
+    // Qt Fusion's default palette: exactly what the Clementine screenshot uses.
+    classic: { window: "#efefef", highlight: "#308cc6", text: "#1e1e1e", border: "#c5c5c5" },
+    dark: { window: "#353535", highlight: "#2a82da", text: "#e6e6e6", border: "#232323", dark: true },
+    psychedelic: { window: "#efefef", highlight: "#308cc6", text: "#1e1e1e", border: "#c5c5c5", psychedelic: true },
+    vfd: make("#021214", "#3df2e0"),
+    amber: make("#140c00", "#ffb000"),
+    phosphor: make("#031005", "#39ff6a"),
+    synthwave: make("#1d0b36", "#ff3cac"),
+    ultraviolet: make("#100524", "#a86bff"),
+    deepsea: make("#031b2d", "#1fc8dc"),
+    sunset: make("#2b0f14", "#ff7a3d"),
+    forest: make("#101e13", "#8cd46a"),
+    mono: make("#000000", "#f2f2f2"),
+    paper: make("#f3ecdc", "#b3261e"),
+    rose: make("#fbeef1", "#d6336c"),
+  };
+})();
 
 function newBand() {
   return { height: 0, row: 0, fade_row: 0, fade_coloridx: kMaxRows, fade_intensity: kFadeInitial };
@@ -673,7 +714,7 @@ const app = {
   input: new Input(),
   state: "idle",
   gainDb: store.get("gainDb", 0),
-  fps: store.get("fps", 25),
+  fps: store.get("fps", 50),  // Amarok 1.4's block analyzer ran at 50 fps
   zoom: store.get("zoom", 1),
   timer: 0,
 
@@ -692,8 +733,35 @@ const app = {
 
   startTimer() {
     clearInterval(this.timer);
-    this.analyzer.changeTimeout(Math.round(1000 / this.fps));
+    // Clementine's and Amarok's rates keep their original whole-ms timers
+    // (rounded down: 60 fps is 16 ms); a display's own rate rounds to the
+    // nearest ms, so 144 fps runs near 143 rather than 166.
+    const standard = [20, 25, 30, 50, 60].includes(this.fps);
+    this.analyzer.changeTimeout(standard ? Math.floor(1000 / this.fps) : Math.round(1000 / this.fps));
     this.timer = setInterval(() => this.tick(), this.analyzer.timeout());
+  },
+
+  // Adds a framerate to the menu unless it's there already.
+  addFps(fps, label) {
+    const sel = $("fps");
+    if ([...sel.options].some(o => +o.value === fps)) return;
+    const o = document.createElement("option");
+    o.value = String(fps); o.textContent = label;
+    sel.appendChild(o);
+  },
+
+  // Browsers don't report the refresh rate, but they paint once per refresh:
+  // time a second of animation frames and offer that rate.
+  detectDisplayRate() {
+    const times = [];
+    const frame = t => {
+      times.push(t);
+      if (times.length < 61) return requestAnimationFrame(frame);
+      const gaps = times.slice(1).map((v, i) => v - times[i]).sort((a, b) => a - b);
+      const hz = Math.round(1000 / gaps[gaps.length >> 1]);
+      if (hz >= 10 && hz <= 500) this.addFps(hz, `Display (${hz} fps)`);
+    };
+    requestAnimationFrame(frame);
   },
 
   tick() {
@@ -707,8 +775,9 @@ const app = {
     r.setProperty("--window", t.window);
     r.setProperty("--text", t.text);
     r.setProperty("--border", t.border);
-    document.documentElement.style.colorScheme = name === "dark" ? "dark" : "light";
+    document.documentElement.style.colorScheme = t.dark ? "dark" : "light";
     this.analyzer.setPalette(t);
+    this.analyzer.psychedelicModeChanged(!!t.psychedelic);
   },
 
   async refreshDevices(selectedId) {
@@ -777,15 +846,16 @@ const app = {
   init() {
     $("gain").value = this.gainDb;
     $("gainval").textContent = (this.gainDb > 0 ? "+" : "") + this.gainDb + " dB";
+    this.addFps(this.fps, `${this.fps} fps`);  // e.g. a display rate saved earlier
     $("fps").value = String(this.fps);
-    $("theme").value = store.get("theme", "classic");
+    this.detectDisplayRate();
+    if (store.get("psy", false)) { store.set("theme", "psychedelic"); store.set("psy", false); }
+    $("theme").value = THEMES[store.get("theme", "classic")] ? store.get("theme", "classic") : "classic";
     $("zoom").value = String(this.zoom);
-    $("psy").checked = store.get("psy", false);
     $("bar").hidden = store.get("barHidden", false);
 
     this.applyTheme($("theme").value);
     this.layout();
-    this.analyzer.psychedelicModeChanged($("psy").checked);
     new ResizeObserver(() => this.layout()).observe($("stage"));
     matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener("change", () => this.layout());
     this.startTimer();
@@ -800,7 +870,6 @@ const app = {
     $("fps").onchange = e => { this.fps = +e.target.value; store.set("fps", this.fps); this.startTimer(); };
     $("zoom").onchange = e => { this.zoom = +e.target.value; store.set("zoom", this.zoom); this.layout(); };
     $("theme").onchange = e => { store.set("theme", e.target.value); this.applyTheme(e.target.value); };
-    $("psy").onchange = e => { store.set("psy", e.target.checked); this.analyzer.psychedelicModeChanged(e.target.checked); };
     navigator.mediaDevices?.addEventListener?.("devicechange", () => { if (this.state !== "idle") this.refreshDevices($("device").value); });
 
     // Hand keyboard focus back to the page after using a control, so the

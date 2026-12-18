@@ -30,10 +30,9 @@ Click **Start microphone** and allow access.
 | Input | any audio input; the choice is remembered |
 | Tab / system audio… | capture a browser tab's audio (tick *Share tab audio* in the picker) |
 | Gain | −12 to +36 dB before the analyzer (default 0 dB, as in Clementine) |
-| Framerate | Clementine's 20 / 25 / 30 / 60 fps |
+| Framerate | Clementine's 20 / 25 / 30 / 60 fps, Amarok 1.4's 50 fps (the default), and your display's own rate if it's different |
 | Block size | 1× is Clementine's 4×2 px blocks; 2× and 3× for big screens |
-| Colours | Classic = Qt Fusion palette (`#efefef` / `#308cc6`), as in Clementine; or Dark |
-| Psychedelic | Clementine's frequency-driven colours |
+| Colours | the desktop app's 14 themes: Classic (Qt Fusion's palette, `#efefef` / `#308cc6`, as in Clementine), Dark, Psychedelic (Clementine's frequency-driven colours), Hi-Fi Display, Amber Terminal, Green Phosphor, Synthwave, Ultraviolet, Deep Sea, Sunset, Forest, Monochrome, Paper & Ink, Rose |
 | Keys | Space pause · F fullscreen · H hide the control bar |
 
 ## System audio as the source
